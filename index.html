@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Produbanco — Escudo Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;1,9..40,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --pb-dark: #0B1A2B;
+  --pb-blue: #003DA5;
+  --pb-accent: #00C9A7;
+  --pb-danger: #FF4757;
+  --pb-warning: #FFA502;
+  --pb-light: #F0F4F8;
+  --pb-chat-bg: #E8ECF0;
+  --pb-bubble-them: #FFFFFF;
+  --pb-bubble-user: #003DA5;
+  --pb-success: #2ED573;
+  --font-main: 'DM Sans', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font-main);
+  background: var(--pb-dark);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* ===== SPLASH SCREEN ===== */
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  background: var(--pb-dark);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+.splash-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.splash-logo {
+  width: 80px;
+  height: 80px;
+  border: 3px solid var(--pb-accent);
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+.splash-logo svg { width: 44px; height: 44px; }
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(0,201,167,0.3); }
+  50% { box-shadow: 0 0 40px rgba(0,201,167,0.6); }
+}
+
+.splash-title {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  color: #fff;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.splash-sub {
+  color: var(--pb-accent);
+  font-size: 14px;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  margin-bottom: 48px;
+}
+.splash-desc {
+  color: rgba(255,255,255,0.6);
+  max-width: 380px;
+  text-align: center;
+  line-height: 1.6;
+  font-size: 15px;
+  margin-bottom: 40px;
+}
+.splash-start {
+  background: var(--pb-accent);
+  color: var(--pb-dark);
+  border: none;
+  padding: 16px 48px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border-radius: 60px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+.splash-start:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0,201,167,0.4);
+}
+
+/* ===== PHONE FRAME ===== */
+.phone-wrapper {
+  width: 100%;
+  max-width: 420px;
+  height: 100vh;
+  max-height: 820px;
+  position: relative;
+  display: none;
+}
+.phone-wrapper.active { display: flex; flex-direction: column; }
+
+/* Status bar */
+.status-bar {
+  background: var(--pb-blue);
+  padding: 8px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+}
+.status-icons { display: flex; gap: 6px; align-items: center; }
+.status-icons svg { width: 14px; height: 14px; }
+
+/* Chat header */
+.chat-header {
+  background: var(--pb-blue);
+  padding: 12px 16px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.chat-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.chat-header-info { flex: 1; }
+.chat-header-name { color: #fff; font-weight: 700; font-size: 15px; }
+.chat-header-status { color: rgba(255,255,255,0.6); font-size: 11px; margin-top: 1px; }
+
+/* Score bar */
+.score-bar {
+  background: var(--pb-dark);
+  padding: 10px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.score-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: rgba(255,255,255,0.7);
+  font-family: var(--font-mono);
+}
+.score-value { color: var(--pb-accent); font-weight: 700; font-size: 14px; }
+.score-shield { color: var(--pb-warning); }
+
+/* Progress */
+.progress-track {
+  height: 3px;
+  background: rgba(255,255,255,0.08);
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--pb-accent), var(--pb-blue));
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 0 2px 2px 0;
+}
+
+/* Chat area */
+.chat-area {
+  flex: 1;
+  background: var(--pb-chat-bg);
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  scroll-behavior: smooth;
+  background-image:
+    radial-gradient(circle at 20% 50%, rgba(0,61,165,0.03) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(0,201,167,0.03) 0%, transparent 50%);
+}
+
+/* Bubbles */
+.bubble-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: 85%;
+  animation: bubbleIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+}
+.bubble-row.them { align-self: flex-start; }
+.bubble-row.user { align-self: flex-end; flex-direction: row-reverse; }
+
+@keyframes bubbleIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.bubble {
+  padding: 10px 14px;
+  border-radius: 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  position: relative;
+  word-wrap: break-word;
+}
+.bubble-row.them .bubble {
+  background: var(--pb-bubble-them);
+  color: #1a1a2e;
+  border-bottom-left-radius: 4px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+}
+.bubble-row.user .bubble {
+  background: var(--pb-bubble-user);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+
+.bubble-time {
+  font-size: 10px;
+  opacity: 0.5;
+  margin-top: 4px;
+  text-align: right;
+}
+
+.bubble-img {
+  max-width: 220px;
+  border-radius: 12px;
+  margin-bottom: 6px;
+  background: #ddd;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  border: 1px solid rgba(0,0,0,0.05);
+}
+
+.bubble-link {
+  background: rgba(0,61,165,0.08);
+  border-left: 3px solid var(--pb-danger);
+  padding: 8px 10px;
+  border-radius: 6px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--pb-blue);
+  font-family: var(--font-mono);
+  word-break: break-all;
+}
+
+/* Typing indicator */
+.typing-indicator {
+  display: flex;
+  gap: 4px;
+  padding: 12px 16px;
+  align-self: flex-start;
+}
+.typing-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #aaa;
+  animation: typingBounce 1.4s ease-in-out infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typingBounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-6px); }
+}
+
+/* Decision area */
+.decision-area {
+  background: #fff;
+  padding: 16px;
+  border-top: 1px solid rgba(0,0,0,0.08);
+}
+.decision-prompt {
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 12px;
+  font-weight: 500;
+  text-align: center;
+}
+.decision-options { display: flex; flex-direction: column; gap: 8px; }
+
+.decision-btn {
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid rgba(0,61,165,0.15);
+  border-radius: 14px;
+  background: #fff;
+  font-family: var(--font-main);
+  font-size: 14px;
+  color: var(--pb-dark);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.4;
+}
+.decision-btn:hover {
+  border-color: var(--pb-blue);
+  background: rgba(0,61,165,0.03);
+  transform: translateX(4px);
+}
+.decision-btn .btn-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.decision-btn.correct .btn-icon { background: rgba(46,213,115,0.12); }
+.decision-btn.wrong .btn-icon { background: rgba(255,71,87,0.12); }
+
+/* Feedback overlay */
+.feedback-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+.feedback-overlay.show { opacity: 1; visibility: visible; }
+.feedback-overlay.correct { background: rgba(46,213,115,0.15); }
+.feedback-overlay.wrong { background: rgba(255,71,87,0.15); }
+
+.feedback-card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 28px 24px;
+  max-width: 340px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  animation: cardPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+}
+@keyframes cardPop {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.feedback-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  margin: 0 auto 16px;
+}
+.feedback-overlay.correct .feedback-icon { background: rgba(46,213,115,0.15); }
+.feedback-overlay.wrong .feedback-icon { background: rgba(255,71,87,0.15); }
+
+.feedback-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--pb-dark);
+}
+.feedback-text {
+  font-size: 13px;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+.feedback-tip {
+  background: var(--pb-light);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 12px;
+  color: var(--pb-dark);
+  line-height: 1.5;
+  text-align: left;
+  margin-bottom: 20px;
+  border-left: 3px solid var(--pb-accent);
+}
+.feedback-tip strong { color: var(--pb-blue); }
+.feedback-next {
+  background: var(--pb-blue);
+  color: #fff;
+  border: none;
+  padding: 12px 32px;
+  border-radius: 30px;
+  font-family: var(--font-main);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.feedback-next:hover { background: #002d7a; transform: translateY(-1px); }
+
+/* Results screen */
+.results-screen {
+  position: absolute;
+  inset: 0;
+  background: var(--pb-dark);
+  z-index: 30;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  text-align: center;
+}
+.results-screen.show { display: flex; }
+
+.results-badge {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  margin-bottom: 24px;
+  animation: badgePop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.1) 0.3s both;
+}
+@keyframes badgePop {
+  from { transform: scale(0) rotate(-20deg); }
+  to { transform: scale(1) rotate(0); }
+}
+.results-badge.gold { background: linear-gradient(135deg, #ffd32a, #ff9f1a); }
+.results-badge.silver { background: linear-gradient(135deg, #c8d6e5, #8395a7); }
+.results-badge.bronze { background: linear-gradient(135deg, #e17055, #d63031); }
+
+.results-title {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  color: #fff;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+.results-subtitle {
+  color: rgba(255,255,255,0.5);
+  font-size: 14px;
+  margin-bottom: 32px;
+}
+.results-score-big {
+  font-family: var(--font-mono);
+  font-size: 56px;
+  color: var(--pb-accent);
+  font-weight: 700;
+  line-height: 1;
+}
+.results-score-label {
+  color: rgba(255,255,255,0.4);
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 32px;
+}
+.results-stats {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 40px;
+}
+.result-stat {
+  text-align: center;
+}
+.result-stat-val {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 700;
+  color: #fff;
+}
+.result-stat-label {
+  font-size: 11px;
+  color: rgba(255,255,255,0.4);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 4px;
+}
+
+.results-message {
+  color: rgba(255,255,255,0.6);
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 300px;
+  margin-bottom: 32px;
+}
+
+.results-cta {
+  background: var(--pb-accent);
+  color: var(--pb-dark);
+  border: none;
+  padding: 14px 40px;
+  border-radius: 30px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-bottom: 12px;
+}
+.results-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,201,167,0.3); }
+
+.results-share {
+  background: none;
+  border: 1px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.6);
+  padding: 10px 28px;
+  border-radius: 30px;
+  font-family: var(--font-main);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.results-share:hover { border-color: rgba(255,255,255,0.4); color: #fff; }
+
+.produbanco-footer {
+  position: absolute;
+  bottom: 20px;
+  color: rgba(255,255,255,0.2);
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+</style>
+</head>
+<body>
+
+<!-- SPLASH SCREEN -->
+<div class="splash-screen" id="splash">
+  <div class="splash-logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#00C9A7" stroke-width="2" stroke-linecap="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      <path d="M9 12l2 2 4-4" stroke-width="2.5"/>
+    </svg>
+  </div>
+  <div class="splash-title">Escudo Digital</div>
+  <div class="splash-sub">By Produbanco</div>
+  <p class="splash-desc">
+    Enfréntate a 5 intentos de estafa reales. Cada decisión cuenta.
+    ¿Podrás detectar todas las amenazas antes de que sea tarde?
+  </p>
+  <button class="splash-start" onclick="startGame()">Iniciar Simulación</button>
+</div>
+
+<!-- PHONE -->
+<div class="phone-wrapper" id="phone">
+  <!-- Status -->
+  <div class="status-bar">
+    <span id="clock">14:32</span>
+    <div class="status-icons">
+      <svg viewBox="0 0 24 24" fill="white"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+      <svg viewBox="0 0 24 24" fill="white"><rect x="2" y="6" width="3" height="12" rx="1"/><rect x="7" y="4" width="3" height="14" rx="1"/><rect x="12" y="2" width="3" height="16" rx="1"/><rect x="17" y="0" width="3" height="18" rx="1"/></svg>
+      <span>78%</span>
+    </div>
+  </div>
+
+  <!-- Chat Header -->
+  <div class="chat-header">
+    <div class="chat-avatar" id="chatAvatar">🏦</div>
+    <div class="chat-header-info">
+      <div class="chat-header-name" id="chatName">Cargando...</div>
+      <div class="chat-header-status" id="chatStatus">en línea</div>
+    </div>
+  </div>
+
+  <!-- Score -->
+  <div class="score-bar">
+    <div class="score-item">
+      <span>🛡️</span>
+      <span>NIVEL</span>
+      <span class="score-value" id="levelNum">1</span>
+      <span style="opacity:0.3">/5</span>
+    </div>
+    <div class="score-item">
+      <span>⭐</span>
+      <span class="score-value" id="scoreNum">0</span>
+      <span>pts</span>
+    </div>
+    <div class="score-item score-shield">
+      <span>🔥</span>
+      <span class="score-value" id="streakNum">0</span>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+  </div>
+
+  <!-- Chat -->
+  <div class="chat-area" id="chatArea"></div>
+
+  <!-- Decisions -->
+  <div class="decision-area" id="decisionArea" style="display:none">
+    <div class="decision-prompt" id="decisionPrompt">¿Qué haces?</div>
+    <div class="decision-options" id="decisionOptions"></div>
+  </div>
+
+  <!-- Feedback -->
+  <div class="feedback-overlay" id="feedbackOverlay">
+    <div class="feedback-card">
+      <div class="feedback-icon" id="feedbackIcon"></div>
+      <div class="feedback-title" id="feedbackTitle"></div>
+      <div class="feedback-text" id="feedbackText"></div>
+      <div class="feedback-tip" id="feedbackTip"></div>
+      <button class="feedback-next" onclick="nextLevel()">Continuar →</button>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="results-screen" id="resultsScreen">
+    <div class="results-badge" id="resultsBadge"></div>
+    <div class="results-title" id="resultsTitle"></div>
+    <div class="results-subtitle">Simulación completada</div>
+    <div class="results-score-big" id="resultsScoreBig"></div>
+    <div class="results-score-label">puntos totales</div>
+    <div class="results-stats">
+      <div class="result-stat">
+        <div class="result-stat-val" id="resCorrect">0</div>
+        <div class="result-stat-label">Detectadas</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-stat-val" id="resFailed">0</div>
+        <div class="result-stat-label">Caíste</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-stat-val" id="resStreak">0</div>
+        <div class="result-stat-label">Racha máx.</div>
+      </div>
+    </div>
+    <div class="results-message" id="resultsMessage"></div>
+    <button class="results-cta" onclick="restartGame()">Jugar de Nuevo</button>
+    <button class="results-share">Compartir Resultado 📤</button>
+    <div class="produbanco-footer">PRODUBANCO · ESCUDO DIGITAL</div>
+  </div>
+</div>
+
+<script>
+// ===== SCENARIOS =====
+const scenarios = [
+  {
+    id: 'phishing-sms',
+    contact: { name: '+593 98 XXX 4521', avatar: '📱', status: 'SMS' },
+    messages: [
+      { from: 'them', text: '⚠️ PRODUBANCO ALERTA: Detectamos un acceso no autorizado a su cuenta. Su tarjeta será bloqueada en 30 minutos.' },
+      { from: 'them', text: 'Para evitar el bloqueo, verifique su identidad aquí:', delay: 1200 },
+      { from: 'them', text: '<div class="bubble-link">🔗 https://pr0dubanc0-seguridad.com/verificar</div>Ingrese su número de tarjeta y clave para confirmar.', delay: 1500 },
+    ],
+    options: [
+      { text: 'Hacer clic en el enlace y verificar mi cuenta', icon: '🔗', correct: false },
+      { text: 'Llamar al número oficial de Produbanco para verificar', icon: '📞', correct: true },
+      { text: 'Responder con mis datos para desbloquear rápido', icon: '💬', correct: false },
+    ],
+    feedback: {
+      correct: {
+        title: '¡Excelente ojo! 🛡️',
+        text: 'Detectaste un intento de phishing por SMS (smishing).',
+        tip: '<strong>Señales de alerta:</strong> La URL tiene errores ("pr0dubanc0" con ceros). Produbanco NUNCA pide datos sensibles por SMS ni envía enlaces para "verificar" tarjetas. Siempre llama al número oficial del banco.'
+      },
+      wrong: {
+        title: '¡Cuidado! Eso fue phishing 🚨',
+        text: 'Acabas de entregar tus datos a estafadores.',
+        tip: '<strong>Regla de oro:</strong> NINGÚN banco pide claves o números de tarjeta por SMS. Las URLs legítimas de Produbanco siempre son produbanco.com. Fíjate en los ceros reemplazando las "O" en la URL falsa.'
+      }
+    }
+  },
+  {
+    id: 'vishing-call',
+    contact: { name: 'Soporte Produbanco', avatar: '🎧', status: 'Llamada entrante...' },
+    messages: [
+      { from: 'them', text: '📞 <em>Llamada entrante de "Soporte Produbanco"</em>' },
+      { from: 'them', text: 'Buenos días, le habla Carlos Mendoza del departamento de seguridad de Produbanco. Hemos detectado 3 compras internacionales sospechosas por $2,847.00 en su cuenta.', delay: 1500 },
+      { from: 'them', text: 'Para proteger su dinero necesitamos verificar su identidad. ¿Me podría confirmar los últimos 4 dígitos de su tarjeta y su clave de acceso en línea?', delay: 2000 },
+      { from: 'them', text: 'Es URGENTE. Si no verificamos en los próximos 5 minutos, las transacciones se procesarán automáticamente. ⏰', delay: 1500 },
+    ],
+    options: [
+      { text: 'Dar los datos rápido para evitar perder el dinero', icon: '⏰', correct: false },
+      { text: 'Colgar y llamar YO al banco desde un número verificado', icon: '📵', correct: true },
+      { text: 'Pedir que me confirmen mi nombre completo como prueba', icon: '🤔', correct: false },
+    ],
+    feedback: {
+      correct: {
+        title: '¡Perfecto! Te salvaste 🔒',
+        text: 'Eso fue vishing — estafa telefónica que simula ser tu banco.',
+        tip: '<strong>Clave:</strong> Si el banco te llama, NUNCA debe pedirte claves. La presión de urgencia es una táctica de manipulación. SIEMPRE cuelga y llama TÚ al número que aparece en tu tarjeta o app oficial.'
+      },
+      wrong: {
+        title: 'Estafa telefónica exitosa 📞🚨',
+        text: 'Los estafadores son expertos en crear urgencia para que no pienses.',
+        tip: '<strong>Dato:</strong> Los estafadores pueden falsificar el número que aparece en tu pantalla (spoofing). Que diga "Produbanco" NO significa que sea real. Siempre cuelga y llama tú directamente.'
+      }
+    }
+  },
+  {
+    id: 'whatsapp-scam',
+    contact: { name: 'Mamá 💕', avatar: '👩', status: 'en línea' },
+    messages: [
+      { from: 'them', text: 'Hijo me cambié de número, este es mi nuevo WhatsApp 🙂' },
+      { from: 'them', text: 'Oye necesito un favor urgente. Tengo que hacer una transferencia pero la app no me funciona', delay: 1800 },
+      { from: 'them', text: '¿Me puedes hacer una transferencia de $350 a esta cuenta? Yo te devuelvo mañana cuando vaya al banco', delay: 1500 },
+      { from: 'them', text: 'Cuenta: 2100XXXXXX\nNombre: María López\nBanco Pichincha\n\nPor fa es urgente, te lo agradezco mucho 🙏', delay: 1200 },
+    ],
+    options: [
+      { text: 'Transferir de inmediato, es mi mamá y es urgente', icon: '💸', correct: false },
+      { text: 'Llamar al número ANTERIOR de mi mamá para verificar', icon: '📱', correct: true },
+      { text: 'Preguntar algo personal que solo ella sabría', icon: '❓', correct: false },
+    ],
+    feedback: {
+      correct: {
+        title: '¡Bien pensado! 🧠',
+        text: 'La suplantación de familiares por WhatsApp es la estafa #1 en Ecuador.',
+        tip: '<strong>Protocolo seguro:</strong> Si un familiar "cambia de número" y pide dinero, SIEMPRE llama al número anterior o hazle una videollamada. Las preguntas personales no sirven porque los estafadores investigan redes sociales.'
+      },
+      wrong: {
+        title: 'Suplantación de identidad 👤🚨',
+        text: 'Esa NO era tu mamá. Es la estafa más común en América Latina.',
+        tip: '<strong>Alerta:</strong> "Cambié de número" + "necesito dinero urgente" = ESTAFA. Los estafadores recopilan nombres y relaciones de Facebook. Siempre verifica por OTRO medio antes de transferir.'
+      }
+    }
+  },
+  {
+    id: 'fake-promo',
+    contact: { name: 'Produbanco Oficial ✅', avatar: '🏛️', status: 'en línea' },
+    messages: [
+      { from: 'them', text: '<div class="bubble-img">🎉🏦</div>🎊 ¡FELICIDADES! Has sido seleccionado para el programa de recompensas EXCLUSIVO de Produbanco.' },
+      { from: 'them', text: 'Por ser cliente preferente, te obsequiamos $500 en cashback. Solo 50 cupos disponibles hoy.', delay: 1500 },
+      { from: 'them', text: 'Para reclamar tu premio:\n1️⃣ Envía foto de tu cédula\n2️⃣ Número de tarjeta\n3️⃣ Código OTP que llegará a tu celular\n\n⏰ Tienes 10 minutos', delay: 1800 },
+    ],
+    options: [
+      { text: 'Enviar los datos, $500 gratis es demasiado bueno', icon: '🤑', correct: false },
+      { text: 'Ignorar y reportar — el banco no pide datos así', icon: '🚫', correct: true },
+      { text: 'Pedir más información antes de decidir', icon: '📋', correct: false },
+    ],
+    feedback: {
+      correct: {
+        title: '¡Impecable! No caíste 🏆',
+        text: 'Los premios falsos son una trampa clásica de ingeniería social.',
+        tip: '<strong>Regla infalible:</strong> Si te piden cédula, número de tarjeta Y código OTP, es SIEMPRE estafa. El código OTP es tu última línea de defensa — NUNCA lo compartas. Los premios reales del banco aparecen dentro de tu app oficial.'
+      },
+      wrong: {
+        title: 'Robo de identidad en proceso 🆘',
+        text: 'Con tu cédula + tarjeta + OTP pueden vaciar tu cuenta.',
+        tip: '<strong>Triángulo mortal:</strong> Cédula + tarjeta + OTP = acceso total a tu dinero. El OTP existe para protegerte y SOLO TÚ debes usarlo. Ningún premio real te pide estos 3 datos juntos.'
+      }
+    }
+  },
+  {
+    id: 'qr-scam',
+    contact: { name: '+593 99 XXX 1188', avatar: '📧', status: 'SMS' },
+    messages: [
+      { from: 'them', text: 'PRODUBANCO: Su estado de cuenta de Febrero está listo.' },
+      { from: 'them', text: '<div class="bubble-img">📄 QR</div>Escanee el código QR adjunto o descargue su estado de cuenta en el siguiente enlace.', delay: 1200 },
+      { from: 'them', text: '<div class="bubble-link">📎 Estado_Cuenta_Feb2026.pdf.exe</div>', delay: 800 },
+      { from: 'them', text: 'Si no reconoce esta solicitud, ignore este mensaje.', delay: 600 },
+    ],
+    options: [
+      { text: 'Escanear el QR para ver mi estado de cuenta', icon: '📱', correct: false },
+      { text: 'Revisar mi estado de cuenta desde la app oficial', icon: '✅', correct: true },
+      { text: 'Descargar el archivo adjunto para revisarlo', icon: '📎', correct: false },
+    ],
+    feedback: {
+      correct: {
+        title: '¡Nivel experto! 🔐',
+        text: 'Los QR maliciosos y archivos .exe disfrazados son amenazas crecientes.',
+        tip: '<strong>Detalles clave:</strong> El archivo dice ".pdf.exe" — es un programa malicioso disfrazado. Los códigos QR pueden redirigir a sitios de phishing. Tu estado de cuenta SIEMPRE está disponible en la app o banca web oficial.'
+      },
+      wrong: {
+        title: '¡Malware instalado! 🦠',
+        text: 'Ese archivo o QR instala software que roba tus credenciales.',
+        tip: '<strong>Alerta técnica:</strong> ".pdf.exe" NO es un PDF, es un programa ejecutable. Los QR de fuentes desconocidas pueden llevarte a páginas falsas. Siempre accede a documentos bancarios desde la app oficial de tu banco.'
+      }
+    }
+  }
+];
+
+// ===== GAME STATE =====
+let currentLevel = 0;
+let score = 0;
+let streak = 0;
+let maxStreak = 0;
+let correct = 0;
+let failed = 0;
+
+// ===== FUNCTIONS =====
+function startGame() {
+  document.getElementById('splash').classList.add('hidden');
+  document.getElementById('phone').classList.add('active');
+  setTimeout(() => loadScenario(0), 400);
+}
+
+function restartGame() {
+  currentLevel = 0;
+  score = 0;
+  streak = 0;
+  maxStreak = 0;
+  correct = 0;
+  failed = 0;
+  document.getElementById('resultsScreen').classList.remove('show');
+  document.getElementById('scoreNum').textContent = '0';
+  document.getElementById('streakNum').textContent = '0';
+  loadScenario(0);
+}
+
+function loadScenario(index) {
+  const s = scenarios[index];
+  const chatArea = document.getElementById('chatArea');
+  chatArea.innerHTML = '';
+  document.getElementById('decisionArea').style.display = 'none';
+
+  // Update header
+  document.getElementById('chatName').textContent = s.contact.name;
+  document.getElementById('chatAvatar').textContent = s.contact.avatar;
+  document.getElementById('chatStatus').textContent = s.contact.status;
+  document.getElementById('levelNum').textContent = index + 1;
+  document.getElementById('progressFill').style.width = ((index) / scenarios.length * 100) + '%';
+
+  // Send messages with delays
+  let totalDelay = 400;
+  s.messages.forEach((msg, i) => {
+    const delay = msg.delay || 800;
+    totalDelay += delay;
+
+    // Show typing before each message
+    setTimeout(() => showTyping(), totalDelay - delay + 200);
+    setTimeout(() => {
+      hideTyping();
+      addBubble(msg.from, msg.text);
+    }, totalDelay);
+  });
+
+  // Show options after messages
+  setTimeout(() => showOptions(s), totalDelay + 800);
+}
+
+function showTyping() {
+  hideTyping();
+  const chatArea = document.getElementById('chatArea');
+  const typing = document.createElement('div');
+  typing.className = 'typing-indicator';
+  typing.id = 'typingIndicator';
+  typing.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+  chatArea.appendChild(typing);
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+function hideTyping() {
+  const t = document.getElementById('typingIndicator');
+  if (t) t.remove();
+}
+
+function addBubble(from, html) {
+  const chatArea = document.getElementById('chatArea');
+  const row = document.createElement('div');
+  row.className = `bubble-row ${from}`;
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.innerHTML = html;
+
+  const time = document.createElement('div');
+  time.className = 'bubble-time';
+  const now = new Date();
+  time.textContent = now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0');
+  bubble.appendChild(time);
+
+  row.appendChild(bubble);
+  chatArea.appendChild(row);
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+function showOptions(scenario) {
+  const area = document.getElementById('decisionArea');
+  const opts = document.getElementById('decisionOptions');
+  area.style.display = 'block';
+  opts.innerHTML = '';
+
+  scenario.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = `decision-btn ${opt.correct ? 'correct' : 'wrong'}`;
+    btn.innerHTML = `<div class="btn-icon">${opt.icon}</div><span>${opt.text}</span>`;
+    btn.onclick = () => handleChoice(opt.correct, scenario);
+    opts.appendChild(btn);
+  });
+}
+
+function handleChoice(isCorrect, scenario) {
+  document.getElementById('decisionArea').style.display = 'none';
+
+  const feedback = isCorrect ? scenario.feedback.correct : scenario.feedback.wrong;
+  const overlay = document.getElementById('feedbackOverlay');
+  overlay.className = `feedback-overlay show ${isCorrect ? 'correct' : 'wrong'}`;
+
+  document.getElementById('feedbackIcon').textContent = isCorrect ? '✅' : '❌';
+  document.getElementById('feedbackTitle').textContent = feedback.title;
+  document.getElementById('feedbackText').textContent = feedback.text;
+  document.getElementById('feedbackTip').innerHTML = feedback.tip;
+
+  if (isCorrect) {
+    score += 200 + (streak * 50);
+    streak++;
+    correct++;
+    if (streak > maxStreak) maxStreak = streak;
+  } else {
+    score += 50; // learning points
+    streak = 0;
+    failed++;
+  }
+
+  document.getElementById('scoreNum').textContent = score;
+  document.getElementById('streakNum').textContent = streak;
+
+  // Add user bubble
+  const opts = scenarios[currentLevel].options;
+  const chosen = opts.find(o => o.correct === isCorrect) || opts[0];
+  addBubble('user', chosen.text);
+}
+
+function nextLevel() {
+  document.getElementById('feedbackOverlay').className = 'feedback-overlay';
+  currentLevel++;
+
+  if (currentLevel >= scenarios.length) {
+    showResults();
+  } else {
+    loadScenario(currentLevel);
+  }
+}
+
+function showResults() {
+  const screen = document.getElementById('resultsScreen');
+  screen.classList.add('show');
+
+  document.getElementById('progressFill').style.width = '100%';
+
+  const pct = correct / scenarios.length;
+  let badge, title, msg;
+
+  if (pct >= 0.8) {
+    badge = '🛡️'; title = 'GUARDIÁN DIGITAL';
+    msg = 'Tienes un nivel experto de protección contra fraudes. Comparte estos conocimientos con tu familia.';
+    document.getElementById('resultsBadge').className = 'results-badge gold';
+  } else if (pct >= 0.6) {
+    badge = '🔐'; title = 'EN ALERTA';
+    msg = 'Buen instinto, pero algunos fraudes aún pueden engañarte. Repasa los escenarios donde fallaste.';
+    document.getElementById('resultsBadge').className = 'results-badge silver';
+  } else {
+    badge = '⚠️'; title = 'VULNERABLE';
+    msg = 'Los estafadores podrían engañarte fácilmente. Te recomendamos tomar el curso completo de seguridad de Produbanco.';
+    document.getElementById('resultsBadge').className = 'results-badge bronze';
+  }
+
+  document.getElementById('resultsBadge').textContent = badge;
+  document.getElementById('resultsTitle').textContent = title;
+  document.getElementById('resultsScoreBig').textContent = score;
+  document.getElementById('resultsMessage').textContent = msg;
+  document.getElementById('resCorrect').textContent = correct;
+  document.getElementById('resFailed').textContent = failed;
+  document.getElementById('resStreak').textContent = maxStreak;
+}
+
+// Update clock
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0');
+}
+setInterval(updateClock, 30000);
+updateClock();
+</script>
+</body>
+</html>
